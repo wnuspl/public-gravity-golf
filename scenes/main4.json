@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "objects": [
+    {
+      "blueprint": "planet",
+      "changes": {
+        "": {
+          "PlanetState": {
+            "color": "purple",
+            "rotationSpeed": 0.008,
+            "radius": 16,
+            "cutoff": 64
+          },
+          "Transform": {
+            "position": {
+              "x": -170,
+              "y": 140
+            },
+            "rotation": 124.33476480000621,
+            "scale": {
+              "x": 2.25,
+              "y": 2.25
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "planet",
+      "changes": {
+        "": {
+          "PlanetState": {
+            "flagAngle": 0,
+            "color": "teal",
+            "rotationSpeed": -0.001,
+            "radius": 16,
+            "cutoff": 64
+          },
+          "Transform": {
+            "position": {
+              "x": 205,
+              "y": -110
+            },
+            "rotation": 23.390415300005127,
+            "scale": {
+              "x": 2.5,
+              "y": 2.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "wall",
+      "changes": {
+        "": {
+          "Transform": {
+            "position": {
+              "x": -170,
+              "y": -410
+            },
+            "rotation": 1.5707963267948954,
+            "scale": {
+              "x": 4.75,
+              "y": 4.75
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "wall",
+      "changes": {
+        "": {
+          "Transform": {
+            "position": {
+              "x": -170,
+              "y": -90
+            },
+            "rotation": 1.5707963267948954,
+            "scale": {
+              "x": 4.25,
+              "y": 4.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "ball",
+      "changes": {
+        "": {
+          "Transform": {
+            "position": {
+              "x": -430,
+              "y": -185
+            }
+          }
+        },
+        "0/0": {
+          "Transform": {
+            "scale": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

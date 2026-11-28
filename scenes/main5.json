@@ -1,0 +1,170 @@
+{
+  "version": 2,
+  "objects": [
+    {
+      "blueprint": "ball",
+      "changes": {
+        "": {
+          "Transform": {
+            "position": {
+              "x": -425,
+              "y": -160
+            }
+          }
+        },
+        "0/0": {
+          "Transform": {
+            "scale": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        "0/0/0": {
+          "Transform": {
+            "scale": {
+              "x": 3.9,
+              "y": 3.9
+            }
+          }
+        },
+        "0/0/1": {
+          "Transform": {
+            "scale": {
+              "x": 3.8,
+              "y": 3.8
+            }
+          }
+        },
+        "0/0/2": {
+          "Transform": {
+            "scale": {
+              "x": 3.7,
+              "y": 3.7
+            }
+          }
+        },
+        "0/0/3": {
+          "Transform": {
+            "scale": {
+              "x": 3.6,
+              "y": 3.6
+            }
+          }
+        },
+        "0/0/4": {
+          "Transform": {
+            "scale": {
+              "x": 3.5,
+              "y": 3.5
+            }
+          }
+        },
+        "0/0/5": {
+          "Transform": {
+            "scale": {
+              "x": 3.4,
+              "y": 3.4
+            }
+          }
+        },
+        "0/0/6": {
+          "Transform": {
+            "scale": {
+              "x": 3.3,
+              "y": 3.3
+            }
+          }
+        },
+        "0/0/7": {
+          "Transform": {
+            "scale": {
+              "x": 3.2,
+              "y": 3.2
+            }
+          }
+        },
+        "0/0/8": {
+          "Transform": {
+            "scale": {
+              "x": 3.1,
+              "y": 3.1
+            }
+          }
+        },
+        "0/0/9": {
+          "Transform": {
+            "scale": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "planet",
+      "changes": {
+        "": {
+          "PlanetState": {
+            "radius": 16,
+            "cutoff": 64
+          },
+          "Transform": {
+            "position": {
+              "x": -130,
+              "y": 80
+            },
+            "rotation": 50.91496320000524,
+            "scale": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "wall",
+      "changes": {
+        "": {
+          "Transform": {
+            "position": {
+              "x": 175,
+              "y": -195
+            },
+            "rotation": 1.5707963267948954,
+            "scale": {
+              "x": 4.75,
+              "y": 4.75
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "planet",
+      "changes": {
+        "": {
+          "PlanetState": {
+            "flagAngle": 0,
+            "color": "purple",
+            "radius": 16,
+            "cutoff": 64
+          },
+          "Transform": {
+            "position": {
+              "x": 390,
+              "y": -10
+            },
+            "rotation": 19.358747999999327,
+            "scale": {
+              "x": 2.25,
+              "y": 2.25
+            }
+          }
+        }
+      }
+    }
+  ]
+}
