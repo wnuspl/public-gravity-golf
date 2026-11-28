@@ -1,0 +1,95 @@
+{
+  "version": 2,
+  "objects": [
+    {
+      "blueprint": "ball",
+      "changes": {
+        "": {
+          "Transform": {
+            "position": {
+              "x": -475,
+              "y": 175
+            }
+          }
+        },
+        "0/0": {
+          "Transform": {
+            "scale": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "planet",
+      "changes": {
+        "": {
+          "PlanetState": {
+            "radius": 16,
+            "cutoff": 64
+          },
+          "Transform": {
+            "position": {
+              "x": -115,
+              "y": -95
+            },
+            "rotation": 31.574193600003564,
+            "scale": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "planet",
+      "changes": {
+        "": {
+          "PlanetState": {
+            "color": "purple",
+            "radius": 16,
+            "cutoff": 64
+          },
+          "Transform": {
+            "position": {
+              "x": 85,
+              "y": 105
+            },
+            "rotation": 22.147569600001063,
+            "scale": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "planet",
+      "changes": {
+        "": {
+          "PlanetState": {
+            "flagAngle": 1,
+            "color": "teal",
+            "radius": 16,
+            "cutoff": 64
+          },
+          "Transform": {
+            "position": {
+              "x": 430,
+              "y": -70
+            },
+            "rotation": 13.611577356498744,
+            "scale": {
+              "x": 2.25,
+              "y": 2.25
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -67,7 +67,7 @@ export async function startGame({
 
     if (!editor) {
         // EditorProfile loads the scene itself; the game does it here.
-        let firstHole = loadHoles(profile.instance, sceneLoader, "scenes/main", 5);
+        let firstHole = loadHoles(profile.instance, sceneLoader, "scenes/main", 7);
         console.log("First hole " + firstHole);
         if (scenePath.length > 2) firstHole = scenePath;
         profile.instance.systems.sceneManager.setScene(firstHole);

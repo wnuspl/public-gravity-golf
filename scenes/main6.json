@@ -1,0 +1,151 @@
+{
+  "version": 2,
+  "objects": [
+    {
+      "blueprint": "ball",
+      "changes": {
+        "": {
+          "Transform": {
+            "position": {
+              "x": 395,
+              "y": -210
+            }
+          }
+        },
+        "0/0": {
+          "Transform": {
+            "scale": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        "0/0/0": {
+          "Transform": {
+            "scale": {
+              "x": 3.9,
+              "y": 3.9
+            }
+          }
+        },
+        "0/0/1": {
+          "Transform": {
+            "scale": {
+              "x": 3.8,
+              "y": 3.8
+            }
+          }
+        },
+        "0/0/2": {
+          "Transform": {
+            "scale": {
+              "x": 3.7,
+              "y": 3.7
+            }
+          }
+        },
+        "0/0/3": {
+          "Transform": {
+            "scale": {
+              "x": 3.6,
+              "y": 3.6
+            }
+          }
+        },
+        "0/0/4": {
+          "Transform": {
+            "scale": {
+              "x": 3.5,
+              "y": 3.5
+            }
+          }
+        },
+        "0/0/5": {
+          "Transform": {
+            "scale": {
+              "x": 3.4,
+              "y": 3.4
+            }
+          }
+        },
+        "0/0/6": {
+          "Transform": {
+            "scale": {
+              "x": 3.3,
+              "y": 3.3
+            }
+          }
+        },
+        "0/0/7": {
+          "Transform": {
+            "scale": {
+              "x": 3.2,
+              "y": 3.2
+            }
+          }
+        },
+        "0/0/8": {
+          "Transform": {
+            "scale": {
+              "x": 3.1,
+              "y": 3.1
+            }
+          }
+        },
+        "0/0/9": {
+          "Transform": {
+            "scale": {
+              "x": 3,
+              "y": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "planet",
+      "changes": {
+        "": {
+          "PlanetState": {
+            "color": "purple",
+            "radius": 16,
+            "cutoff": 64
+          },
+          "Transform": {
+            "position": {
+              "x": 25
+            },
+            "rotation": 24.906519600001573,
+            "scale": {
+              "x": 4.5,
+              "y": 4.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "planet",
+      "changes": {
+        "": {
+          "PlanetState": {
+            "flagAngle": 0,
+            "radius": 16,
+            "cutoff": 64
+          },
+          "Transform": {
+            "position": {
+              "x": -405,
+              "y": 150
+            },
+            "rotation": 16.989733137399785,
+            "scale": {
+              "x": 2.25,
+              "y": 2.25
+            }
+          }
+        }
+      }
+    }
+  ]
+}
