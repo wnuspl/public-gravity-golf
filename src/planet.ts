@@ -4,15 +4,25 @@ import {
     Blueprint, Broadcast,
     Component,
     CreateRequest,
-    DestroyRequest, SceneTransferRequest,
+    DestroyRequest, type Scene, SceneTransferRequest, Tag,
     Transform,
     Vector2
 } from "@wnuspl/trellis";
-import {BoxCollider, CircleCollider, Collider, CollisionEvent, PhysicsBody, SpriteRenderer} from "@wnuspl/trellis/stl";
-import {BallState} from "./blueprints";
+import {
+    BoxCollider,
+    CircleCollider,
+    Collider,
+    CollisionEvent,
+    GraphicsRenderer,
+    PhysicsBody,
+    SpriteRenderer
+} from "@wnuspl/trellis/stl";
+import {BallState, BallTag} from "./ball";
+import {InversePingableBehavior, Pingable, PingableBehavior} from "./util";
+import {LevelBroadcast} from "./level-controller";
 
 
-export class Asteroid extends Component {}
+export class Asteroid extends Tag<PhysicsBody> {}
 
 export const Planet = new Blueprint(
         (gameObject) => {
@@ -21,7 +31,7 @@ export const Planet = new Blueprint(
                     textureAlias: "planet_coral_32.png",
                     z: 2
                 }))
-                .add(new Collider(new CircleCollider(0)))
+                .add(new CircleCollider(0))
                 .add(new PhysicsBody({
                     gravityScale: 0,
                     static: true,
@@ -33,10 +43,27 @@ export const Planet = new Blueprint(
                 }))
                 .attach(PlanetBehavior)
         },
-        () => [PlanetRing]
+    () => [
+        new Blueprint((gameObject) =>
+            gameObject
+                .add(new SpriteRenderer({
+                    textureAlias: "haze_coral_80.png",
+                    z:-10,
+                    opacity: 0.2
+                }))
+                .attach(class extends Behavior<SpriteRenderer> {
+                    time: number = Math.random()*10000;
+                    update(ctx: BehaviorContext) {
+                        this.time += ctx.dt;
+                        const range = 0.1
+                        const min = 0.8
+                        this.gameObject.get(SpriteRenderer).opacity = min + range+(range*Math.sin(this.time/60));
+                        this.gameObject.transform.rotation = -2*ctx.scene.getParent(this.gameObject)!.worldTransform.worldRotation
+                    }
+                })
+        )
+    ]
     );
-
-export class HoleComplete extends Broadcast {}
 
 
 export const Flag = new Blueprint(
@@ -47,22 +74,36 @@ export const Flag = new Blueprint(
                 scale: new Vector2(3, 3)
             }))
             .add(new FlagState())
+            .add(new Pingable({
+                color: "#ddaa00",
+                radius: 50,
+                duration: 40,
+                initial: 0.3,
+                width: 4
+            }))
+            .attach(PingableBehavior)
     },
     () => [new Blueprint(
         (gameObject) => {
-            gameObject.transform.position.y = -4*3;
+            gameObject.transform.position.y = -8*3;
             gameObject
-                .add(new Collider(new BoxCollider(new Vector2(16, 6))))
-                .attach(class extends Behavior<Transform | Collider> {
+                // .add(new SpriteRenderer({
+                //     textureAlias: "pixel.png",
+                //     scale: new Vector2(12, 36)
+                // }))
+                .add(new BoxCollider(new Vector2(12, 36)))
+                .attach(class extends Behavior<Transform | BoxCollider> {
                     update(ctx: BehaviorContext) {
                         CollisionEvent.each(this.gameObject, ctx, (other) => {
-                            if (other.get(BallState)) {
+                            if (other.get(BallTag)) {
                                 const normal = this.gameObject.transform.position.normalized();
                                 const perp = new Vector2(-normal.y, normal.x);
                                 const incomingVelocity = other.expect(PhysicsBody).get(PhysicsBody).velocity;
                                 const sidewaysSpeed = Math.abs(perp.dot(incomingVelocity));
                                 if (sidewaysSpeed < 3) {
-                                    new HoleComplete().post(ctx);
+                                    new LevelBroadcast("finish").post(ctx);
+                                    other.get(BallState)!.sink(this.gameObject);
+                                    other.get(PhysicsBody)!.restitution = 0;
                                 }
                             }
                         })
@@ -72,10 +113,30 @@ export const Flag = new Blueprint(
     )]
 )
 
-class FlagState extends Component {}
+export class FlagState extends Component {}
+
+/** Collider radius of every planet, before its transform scale. */
+const PLANET_RADIUS = 16;
+
+/**
+ * Builds the flag on each planet that has a flagAngle. Call it right after the
+ * scene file is loaded, so the flag exists before any behavior's init() runs.
+ */
+export function buildFlags(scene: Scene) {
+    for (const planet of scene.query([PlanetState])) {
+        const flagAngle = planet.get(PlanetState).flagAngle;
+        if (flagAngle == null) continue;
+        const flag = scene.build(Flag, planet);
+        const invScale = 1/planet.transform.scale.x; // assumes circle
+        flag.transform.scale = new Vector2(invScale, invScale);
+        flag.transform.position.x = (PLANET_RADIUS+12*invScale) * Math.cos(flagAngle);
+        flag.transform.position.y = (PLANET_RADIUS+12*invScale) * Math.sin(flagAngle);
+        flag.transform.rotation = Math.PI / 2 - flagAngle;
+    }
+}
 
 
-class PlanetBehavior extends Behavior<Transform | PhysicsBody | PlanetState | SpriteRenderer | Collider> {
+class PlanetBehavior extends Behavior<Transform | PhysicsBody | PlanetState | SpriteRenderer | CircleCollider> {
     static G = 1;
     static SOFTEN = 25;
     /** World units per art pixel; the ball and flag are 1px art drawn at 3x. */
@@ -84,8 +145,9 @@ class PlanetBehavior extends Behavior<Transform | PhysicsBody | PlanetState | Sp
     static SOURCE_SIZES = [16, 24, 32, 48];
     init(ctx: BehaviorContext) {
         const state = this.gameObject.get(PlanetState);
-        state.radius = 16;
+        state.radius = PLANET_RADIUS;
         state.cutoff = state.radius * 4;
+
 
 
         const colorTemplate = {
@@ -109,33 +171,45 @@ class PlanetBehavior extends Behavior<Transform | PhysicsBody | PlanetState | Sp
         this.gameObject.get(SpriteRenderer).scale = new Vector2(spriteRendererScale, spriteRendererScale);
 
 
-        this.gameObject.get(Collider).shape = new CircleCollider(state.radius);
-        this.gameObject.get(PhysicsBody).mass = {
+        this.gameObject.get(CircleCollider).radius = state.radius;
+        const density = {
             coral: 0.4,
             teal: 0.7,
             ice: 0.2,
             purple: 1.2
-        }[state.color] * state.radius * state.radius;
+        }[state.color];
 
-        if (state.flagAngle != null) {
-            new CreateRequest(Flag, this.gameObject, (gameObject) => {
-                const invScale = 1/this.gameObject.transform.scale.x; // assumes circle
-                gameObject.transform.scale = new Vector2(invScale, invScale);
-                gameObject.transform.position.x = (state.radius+12*invScale) * Math.cos(state.flagAngle!)
-                gameObject.transform.position.y = (state.radius+12*invScale) * Math.sin(state.flagAngle!)
-                gameObject.transform.rotation = Math.PI / 2 - state.flagAngle!;
-            }).post(ctx);
-        }
+        // const color = "#ffffff";
+        const color = {
+            coral: "#ffdecd",
+            teal: "#d6fff0",
+            ice: "#ffffff",
+            purple: "#e8e0ff",
+        }[state.color];
+
+        ctx.scene.getChildren(this.gameObject).forEach(child => {
+            if (child.get(FlagState)) return;
+            child.get(SpriteRenderer)!.textureAlias = {
+                coral: "haze_flat_3step_dither_coral_128.png",
+                teal: "haze_flat_3step_dither_teal_128.png",
+                purple: "haze_flat_3step_dither_purple_128.png",
+                ice: "haze_purple_128.png",
+            }[state.color]
+        });
+
+        new CreateRequest(PlanetRing(1/(density), color), this.gameObject).post(ctx);
+
+        this.gameObject.get(PhysicsBody).mass = density* state.radius * state.radius;
     }
     update(ctx: BehaviorContext) {
         this.gameObject.transform.rotation += ctx.dt * this.gameObject.get(PlanetState).rotationSpeed;
 
         // g = (G × M) / r²
-        for (const asteroid of ctx.scene.query([Asteroid, PhysicsBody])) {
+        for (const asteroid of ctx.scene.query([Asteroid])) {
             const asteroidPhysicsBody = asteroid.get(PhysicsBody);
             const delta = this.gameObject.transform.position.minus(asteroid.transform.position);
             const r = delta.magnitude();
-            const { worldScale } = this.gameObject.transform;
+            const { worldScale } = this.gameObject.worldTransform;
             const maxWorldScale = Math.max(worldScale.x, worldScale.y);
             const cutoff = this.gameObject.get(PlanetState).cutoff * maxWorldScale;
             if(r > cutoff) continue;
@@ -166,36 +240,39 @@ export class PlanetState extends Component {
 }
 
 
-export const PlanetRing = new Blueprint(
+const RING_DURATION = 180;
+const RING_INTERVAL =0;
+export const PlanetRing = (speed:number, color:string) => new Blueprint(
     (gameObject) => {
         gameObject
             .add(new SpriteRenderer({
-                textureAlias: "ring_128.png",
-                z: 100
+                textureAlias: "dotted_ring_256_2px.png",
+                z: 100,
+                opacity: 0.3
             }))
-            .attach(class extends Behavior<Transform | SpriteRenderer> {
+            .add(new Pingable({
+                color,
+                radius: 64,
+                duration: RING_DURATION*speed,
+                initial: 0.0,
+                width: 1.5
+            }))
+            .attach(InversePingableBehavior)
+            .attach(class extends Behavior<Pingable | SpriteRenderer> {
+                time:number = Math.random()*(RING_DURATION+RING_INTERVAL)*speed;
+                init(ctx: BehaviorContext) {
+                    const scale = ctx.scene.getParent(this.gameObject)!.worldTransform.worldScale.x;
+                    this.gameObject.get(Pingable).pixelSize = 4/scale;
+                    this.gameObject.get(SpriteRenderer).scale = new Vector2(0.5, 0.5);
+                }
                 update(ctx: BehaviorContext) {
-                    const parent = ctx.scene.getParent(this.gameObject)!;
-                    const radius = parent.get(PlanetState)!.cutoff;
-                    this.gameObject.get(SpriteRenderer).scale = new Vector2(radius/(64), radius/(64));
+                    if (this.time > (RING_DURATION+RING_INTERVAL)*speed) {
+                        this.time = 0;
+                        this.gameObject.get(Pingable).ping();
+                    } else {
+                        this.time += ctx.dt;
+                    }
                 }
             })
-    }
-)
-
-export const Moon = new Blueprint(
-    (gameObject) => {
-        gameObject.transform.scale = new Vector2(2,2);
-        gameObject
-            // .add(new SpriteRenderer({
-            //     textureAlias: "moon_32.png"
-            // }))
-            .add(new PhysicsBody({
-                gravityScale: 0,
-                mass: 10000,
-                velocity: new Vector2(-5,0)
-            }))
-            .add(new Collider(new CircleCollider(16)))
-            .add(new Asteroid())
     }
 )

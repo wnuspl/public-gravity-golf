@@ -1,10 +1,12 @@
 import {Transform, type Profile, type AssetEntry, type InstanceConfig, Instance} from "@wnuspl/trellis";
 import { GameProfile, ResourceLoader, SceneLoader } from "@wnuspl/trellis/stl";
 import { EditorProfile } from "@wnuspl/trellis/editor";
-import {Ball, Wall} from "./blueprints.js";
-import {Moon, Planet, PlanetState} from "./planet";
+import {buildFlags, Planet, PlanetState} from "./planet";
 import {LevelController, LevelControllerState} from "./level-controller";
 import {Starfield} from "./background";
+import {DragCamera, FollowCamera} from "./camera";
+import {Ball} from "./ball";
+import {Wall} from "./util";
 
 // Platform-independent game setup. Each template's src/index.ts supplies the
 // platform pieces (file access, the asset list) and calls startGame().
@@ -24,7 +26,6 @@ export function createSceneLoader(resourceLoader: ResourceLoader): SceneLoader {
     sceneLoader.register(
         { alias: "ball", blueprint: Ball },
         { alias: "planet", blueprint: Planet },
-        { alias: "moon", blueprint: Moon },
         { alias: "wall", blueprint: Wall },
     );
     return sceneLoader;
@@ -37,8 +38,12 @@ function loadHoles(instance: Instance, sceneLoader: SceneLoader, basePath: strin
         const scene = instance.createScene(`${basePath}${i}`);
         scene.onInit(async (scene) => {
             await sceneLoader.load(scene, `${basePath}${i}.json`);
-            scene.build(LevelController)
-                .get(LevelControllerState)!.nextHole = (i==count) ? null : `${basePath}${i+1}`;
+            buildFlags(scene);
+            const controller = scene.build(LevelController);
+            // const camera = scene.build(FollowCamera);
+            // Camera is created by LevelController.
+            controller.get(LevelControllerState).nextHole = (i==count) ? null : `${basePath}${i+1}`;
+            controller.get(LevelControllerState).number = i;
             scene.build(Starfield)
         });
     }
@@ -67,10 +72,10 @@ export async function startGame({
 
     if (!editor) {
         // EditorProfile loads the scene itself; the game does it here.
-        let firstHole = loadHoles(profile.instance, sceneLoader, "scenes/main", 7);
+        let firstHole = loadHoles(profile.instance, sceneLoader, "scenes/main", 9);
         console.log("First hole " + firstHole);
         if (scenePath.length > 2) firstHole = scenePath;
-        profile.instance.systems.sceneManager.setScene(firstHole);
+        profile.instance.sceneManager.setScene(firstHole);
     }
 
     await profile.init();
